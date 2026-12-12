@@ -27,6 +27,8 @@ jobs:
           export ANDROID_SDK_ROOT="$ANDROID_HOME"
           test -d "$ANDROID_HOME/platform-tools"
           test -d "$ANDROID_HOME/build-tools"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platform-tools" "platforms;android-35" "build-tools;35.0.0"
           keytool -genkeypair -v \
             -keystore "$RUNNER_TEMP/debug.keystore" \
             -storepass android \
