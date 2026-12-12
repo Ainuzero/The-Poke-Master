@@ -9,7 +9,11 @@ Status: IMPLEMENTED
 - GitHub Actions Android and validation workflows created.
 - Testing status: TESTED locally with the Godot 4.4.1 headless editor and
   `run_tests.gd`; APK export was attempted but local validation lacks Android SDK
-  platform-tools/build-tools, so the GitHub Actions environment must verify the artifact.
+  platform-tools/build-tools.
+- GitHub project validation: TESTED / PASS.
+- GitHub Android APK export: IN PROGRESS — Godot 4.4.1 passes project validation,
+  but the hosted Android export currently reports a preset configuration error.
+  Latest source commit: `58d8996`.
 
 ## Phase 2 - Visual Prototype
 
