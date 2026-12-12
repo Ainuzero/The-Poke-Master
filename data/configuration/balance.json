@@ -1,0 +1,15 @@
+{
+  "match_population": 50,
+  "starting_gold": 120,
+  "base_income_per_second": 2,
+  "occupied_base_income_per_second": 2,
+  "gym_cost": 50,
+  "health_care_cost": 70,
+  "purchase_base_cost": 5,
+  "second_cycle_base_cost": 40,
+  "third_cycle_base_cost": 320,
+  "purchases_per_cycle": 4,
+  "health_care_registration_chance": 0.05,
+  "vision_radius": 280,
+  "movement_speed": 180
+}
