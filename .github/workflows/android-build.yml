@@ -22,9 +22,9 @@ jobs:
           java-version: "17"
 
       - name: Set up Android SDK
-        env:
-          ANDROID_HOME: ${{ env.ANDROID_HOME }}
         run: |
+          export ANDROID_HOME="/usr/local/lib/android/sdk"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
           test -d "$ANDROID_HOME/platform-tools"
           test -d "$ANDROID_HOME/build-tools"
           echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
@@ -52,9 +52,9 @@ jobs:
           ./godot --headless --path . --script res://tests/run_tests.gd
 
       - name: Build Android APK
-        env:
-          ANDROID_HOME: ${{ env.ANDROID_HOME }}
         run: |
+          export ANDROID_HOME="/usr/local/lib/android/sdk"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
           mkdir -p build
           ./godot --headless --path . --export-release Android build/The-Poke-Master.apk
           test -s build/The-Poke-Master.apk
