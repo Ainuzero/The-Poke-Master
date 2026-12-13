@@ -16,6 +16,7 @@ GameState="*res://scripts/core/game_state.gd"
 PokemonDatabase="*res://scripts/pokemon/pokemon_database.gd"
 SaveSystem="*res://scripts/save_system/save_system.gd"
 SynergyManager="*res://scripts/pokemon/synergy_manager.gd"
+AudioManager="*res://scripts/audio/audio_manager.gd"
 
 [display]
 

@@ -6,7 +6,7 @@ const BALANCE_PATH := "res://data/configuration/balance.json"
 signal gold_changed(value: int)
 signal pokemon_changed
 
-var save_version := 1
+var save_version := 2
 var gold := 120
 var coin := 0
 var income_per_second := 0.0
@@ -18,6 +18,7 @@ var player_hp := 100
 var recruited: Array[String] = []
 var recruited_records: Array[Dictionary] = []
 var occupied_bases: Array[Vector2i] = []
+var discovered_bases: Array[String] = []
 var base_state: Dictionary = {}
 var buildings: Dictionary = {}
 var health_care: Array[Dictionary] = []
@@ -30,6 +31,9 @@ var match_time := 0.0
 var player_purchases := 0
 var player_purchase_cycle := 1
 var has_active_save := false
+var current_map_id := "starter_arena"
+var player_position := Vector2(500, 620)
+var landing_pending := false
 var autosave_accumulator := 0.0
 const AUTOSAVE_INTERVAL := 60.0
 const MAX_TEAM_SIZE := 12
@@ -77,6 +81,7 @@ func reset_new_game(pokemon_id: String) -> void:
 	recruited.clear()
 	recruited_records.clear()
 	occupied_bases.clear()
+	discovered_bases.clear()
 	base_state.clear()
 	buildings.clear()
 	health_care.clear()
@@ -85,6 +90,9 @@ func reset_new_game(pokemon_id: String) -> void:
 	income_accumulator = 0.0
 	player_purchases = 0
 	player_purchase_cycle = 1
+	current_map_id = "starter_arena"
+	player_position = Vector2(500, 620)
+	landing_pending = true
 	has_active_save = true
 	autosave_accumulator = 0.0
 	gold_changed.emit(gold)
@@ -193,6 +201,7 @@ func occupy_base(base_id: String, position: Vector2i) -> bool:
 	var state: Dictionary = base_state.get(base_id, {})
 	if str(state.get("owner", "neutral")) != "neutral":
 		return false
+	var first_base := occupied_bases.is_empty()
 	state["owner"] = "player"
 	state["position"] = {"x": position.x, "y": position.y}
 	state["gym"] = false
@@ -200,10 +209,18 @@ func occupy_base(base_id: String, position: Vector2i) -> bool:
 	base_state[base_id] = state
 	if not occupied_bases.has(position):
 		occupied_bases.append(position)
-	var income_rate := float(balance_config.get("occupied_base_income_per_second", 2.0))
-	if occupied_bases.is_empty():
-		income_rate = float(balance_config.get("base_income_per_second", income_rate))
+	var income_key := "base_income_per_second" if first_base else "occupied_base_income_per_second"
+	var income_rate := float(balance_config.get(income_key, 2.0))
 	income_per_second += income_rate
+	return true
+
+func discover_base(base_id: String) -> bool:
+	if base_id.is_empty() or discovered_bases.has(base_id):
+		return false
+	discovered_bases.append(base_id)
+	var state: Dictionary = base_state.get(base_id, {})
+	state["discovered"] = true
+	base_state[base_id] = state
 	return true
 
 func mark_fog_explored(cell: Vector2i) -> void:

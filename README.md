@@ -8,21 +8,26 @@ Android build workflow, and documentation.
 
 - Main menu, continue flow, and starting-creature selection
 - Touch joystick and action controls, camera following, and a bounded top-down map
-- Original pixel-art player and six-creature sprites, environment tiles, and
-  base-camp art; placeholder creatures are project artwork, not extracted art
+- Original six-creature sprites and base-camp art, with CC0 Puny World terrain
+  and Puny character sprites used for the player, base visitors, and scenery;
+  placeholder creatures are not extracted Pokémon art
 - Base occupation, persistent base/building state, passive Gold, Gym recruitment,
   combat, type advantages, and data-driven team attack synergies
+- NPC conversations and patrols, discoverable outposts, contextual interaction,
+  river/obstacle collision, and responsive landscape HUD/dialogs
 - Independent four-purchase progression/evolution for the player and recruited
   team, with a Team Collection screen
 - Central balance configuration for economy, movement, vision, match limits, and
   revival/reward values
 - Local saves, autosave, Health Care registration/revival, and persistent
   explored fog-of-war
+- Kenney CC0 pixel UI and selected UI/RPG sound effects, plus adjustable audio
+  buses/settings; background music has not yet been added
 
 This repository is an active playable prototype, not yet a complete release.
-Audio, full animation sets, richer AI/war response, the complete 50-participant
-simulation, several requested menus/building types, and physical Android-device
-testing remain incomplete.
+Background music, richer AI/war response, the complete 50-participant
+simulation, several requested menus/building types, and physical
+Android-device testing remain incomplete.
 
 ## Run with Godot
 
@@ -47,5 +52,9 @@ verifies the artifact.
 ## Offline and asset policy
 
 Gameplay, saves, sprites, UI, and data are bundled locally. No internet service
-is required. The project uses original placeholder pixel art and no extracted
-Pokémon assets, music, maps, or proprietary files.
+is required. Original artwork is combined with the CC0 Puny World and Puny
+Characters assets documented in `ASSET_LICENSES.md`. No official Pokémon
+characters, music, or extracted ROM assets are included. Additional music packs
+that require manual download, further animation sets, and original Pokémon-like
+creature animations remain future work. See `ASSET_LICENSES.md` for bundled
+third-party licenses.

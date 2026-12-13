@@ -19,3 +19,4 @@ jobs:
         run: |
           ./godot --headless --path . --editor --quit
           ./godot --headless --path . --script res://tests/run_tests.gd
+          ./godot --headless --path . res://tests/integration_test.tscn

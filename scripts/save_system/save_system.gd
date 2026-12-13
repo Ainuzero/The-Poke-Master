@@ -1,6 +1,9 @@
 extends Node
 
 const SAVE_PATH := "user://the_poke_master.save"
+const STARTING_POSITION := Vector2(500, 620)
+const SUPPORTED_MAPS := ["starter_arena"]
+const KNOWN_BASES := ["north_camp", "ridge_camp", "lake_camp", "south_camp"]
 
 func _data() -> Dictionary:
 	var base_positions: Array = []
@@ -11,6 +14,11 @@ func _data() -> Dictionary:
 		explored_cells.append({"x": cell.x, "y": cell.y})
 	return {
 		"version": GameState.save_version,
+		"map_id": GameState.current_map_id,
+		"player_position": {
+			"x": GameState.player_position.x,
+			"y": GameState.player_position.y
+		},
 		"gold": GameState.gold,
 		"coin": GameState.coin,
 		"income": GameState.income_per_second,
@@ -21,6 +29,7 @@ func _data() -> Dictionary:
 		"recruited": GameState.recruited,
 		"recruited_progress": GameState.recruited_records,
 		"occupied_bases": base_positions,
+		"discovered_bases": GameState.discovered_bases,
 		"base_state": GameState.base_state,
 		"buildings": GameState.buildings,
 		"health_care": GameState.health_care,
@@ -50,7 +59,8 @@ func _validate_save_data(data: Dictionary) -> bool:
 			push_error("Invalid save data: %s must be an object" % key)
 			return false
 	var required_arrays := [
-		"recruited", "recruited_progress", "occupied_bases", "health_care", "fog_explored"
+		"recruited", "recruited_progress", "occupied_bases", "health_care", "fog_explored",
+		"discovered_bases"
 	]
 	for key in required_arrays:
 		if data.has(key) and not data[key] is Array:
@@ -108,6 +118,30 @@ func _validate_save_data(data: Dictionary) -> bool:
 		if not state is Dictionary:
 			push_error("Invalid save data: base state entries must be objects")
 			return false
+	for base_id in data.get("discovered_bases", []):
+		if not base_id is String or not KNOWN_BASES.has(base_id):
+			push_error("Invalid save data: unknown discovered base")
+			return false
+	if data.has("map_id") and (
+		not data.map_id is String or not SUPPORTED_MAPS.has(data.map_id)
+	):
+		push_error("Invalid save data: unsupported map")
+		return false
+	if data.has("player_position"):
+		var saved_position = data.player_position
+		if not saved_position is Dictionary:
+			push_error("Invalid save data: player position must be an object")
+			return false
+		if not saved_position.get("x") is float and not saved_position.get("x") is int:
+			push_error("Invalid save data: player x position must be numeric")
+			return false
+		if not saved_position.get("y") is float and not saved_position.get("y") is int:
+			push_error("Invalid save data: player y position must be numeric")
+			return false
+		var position := Vector2(float(saved_position.x), float(saved_position.y))
+		if position.x < 24.0 or position.y < 24.0 or position.x > 2024.0 or position.y > 1128.0:
+			push_error("Invalid save data: player position is outside the map")
+			return false
 	for record in data.get("health_care", []):
 		if not record is Dictionary or not PokemonDatabase.species.has(str(record.get("species", ""))):
 			push_error("Invalid save data: invalid Health Care record")
@@ -126,9 +160,17 @@ func load_game() -> bool:
 		push_error("Invalid save data: expected an object")
 		return false
 	var data: Dictionary = parsed.data
-	if int(data.get("version", -1)) != GameState.save_version:
+	var version := int(data.get("version", -1))
+	if version < 1 or version > GameState.save_version:
 		push_error("Unsupported save version")
 		return false
+	if version == 1:
+		data["map_id"] = "starter_arena"
+		data["player_position"] = {
+			"x": STARTING_POSITION.x,
+			"y": STARTING_POSITION.y
+		}
+		data["discovered_bases"] = []
 	if not _validate_save_data(data):
 		return false
 	var player_species := str(data.get("player_pokemon", ""))
@@ -142,6 +184,15 @@ func load_game() -> bool:
 	GameState.player_pokemon_level = int(data.get("player_level", 1))
 	GameState.player_pokemon_stage = int(data.get("player_stage", 1))
 	GameState.player_hp = int(data.get("player_hp", 100))
+	GameState.current_map_id = str(data.get("map_id", "starter_arena"))
+	var saved_position: Dictionary = data.get("player_position", {
+		"x": STARTING_POSITION.x,
+		"y": STARTING_POSITION.y
+	})
+	GameState.player_position = Vector2(
+		float(saved_position.get("x", STARTING_POSITION.x)),
+		float(saved_position.get("y", STARTING_POSITION.y))
+	)
 	GameState.recruited.clear()
 	GameState.recruited_records.clear()
 	var saved_progress: Array = data.get("recruited_progress", [])
@@ -167,6 +218,9 @@ func load_game() -> bool:
 	for point in data.get("occupied_bases", []):
 		if point is Dictionary:
 			GameState.occupied_bases.append(Vector2i(int(point.get("x", 0)), int(point.get("y", 0))))
+	GameState.discovered_bases.clear()
+	for base_id in data.get("discovered_bases", []):
+		GameState.discovered_bases.append(str(base_id))
 	GameState.base_state = data.get("base_state", {})
 	GameState.buildings = data.get("buildings", {})
 	GameState.health_care = data.get("health_care", [])
@@ -181,6 +235,7 @@ func load_game() -> bool:
 	GameState.income_accumulator = 0.0
 	GameState.autosave_accumulator = 0.0
 	GameState.has_active_save = true
+	GameState.landing_pending = false
 	GameState.gold_changed.emit(GameState.gold)
 	GameState.pokemon_changed.emit()
 	return true
