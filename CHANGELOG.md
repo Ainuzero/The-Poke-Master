@@ -16,5 +16,5 @@
 - Prevented duplicate base buildings, made Health Care require construction,
   applied Gym species sets by Gym, and fixed the Continue button's save-state.
 - Expanded automated checks for progression cycles and synergy definitions.
-- Fixed GitHub Actions to produce a debug APK with the generated debug signing
-  key instead of attempting release signing without a release key.
+- Changed GitHub Actions to export an unsigned debug APK, then sign and verify
+  it with the generated CI debug keystore.
