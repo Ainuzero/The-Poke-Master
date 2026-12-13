@@ -45,9 +45,10 @@ The workflow and export configuration are in `.github/workflows/android-build.ym
 and `export_presets.cfg`.
 
 The automated test script checks progression pricing, evolution limits, and
-synergy data. Android export requires the configured Godot Android templates
-and SDK; an APK is not considered delivered until the workflow produces and
-verifies the artifact.
+synergy data; the CI also runs world integration tests. Android export requires
+the Godot Android templates and SDK. The latest CI run passed validation,
+exported and verified a debug APK, and uploaded it as the
+`The-Poke-Master-Android` workflow artifact.
 
 ## Offline and asset policy
 

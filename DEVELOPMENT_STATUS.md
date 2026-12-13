@@ -13,13 +13,9 @@ Status: TESTED
 - A local Android export was attempted but is blocked because the Android SDK
   is unavailable: Editor Settings has no valid `platform-tools` or `build-tools`
   directories, so no APK was produced.
-- GitHub Actions project validation passed on commit `0b8b272`.
-- Android APK Build failed on that commit at Godot's Android export step with
-  "Cannot export project with preset Android due to configuration errors." The
-  current output does not identify which preset setting is invalid; no APK
-  artifact was produced. The workflow now exports unsigned debug then signs and
-  verifies with the generated debug key, but this did not resolve the export
-  configuration failure.
+- GitHub Actions project validation and Android APK build passed on commit
+  `9e26415`. The workflow signed and verified the debug APK and uploaded the
+  `The-Poke-Master-Android` artifact (run `49060962846`).
 
 ## Phase 2 - Visual Prototype
 
