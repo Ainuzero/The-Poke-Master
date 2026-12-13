@@ -1,11 +1,14 @@
 extends CharacterBody2D
 
+const PLAYER_SPRITE: Texture2D = preload("res://assets/characters/player.svg")
+
 @export var move_speed := 180.0
 var input_vector := Vector2.ZERO
 var facing := 1
 
 func _ready() -> void:
 	add_to_group("player")
+	move_speed = float(GameState.balance_config.get("movement_speed", move_speed))
 	var shape := CollisionShape2D.new()
 	var circle := CircleShape2D.new()
 	circle.radius = 12
@@ -24,7 +27,10 @@ func _physics_process(delta: float) -> void:
 	position.y = clamp(position.y, 24, 1152 - 24)
 
 func _draw() -> void:
-	draw_rect(Rect2(-14, -18, 28, 36), Color("f0c16a"))
-	draw_rect(Rect2(-11, -23, 22, 10), Color("4e9bd5"))
-	draw_rect(Rect2(-10, 18, 7, 8), Color("3a2d20"))
-	draw_rect(Rect2(3, 18, 7, 8), Color("3a2d20"))
+	var destination := Rect2(-16, -24, 32, 48)
+	if facing < 0:
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1.0, 1.0))
+		draw_texture_rect(PLAYER_SPRITE, destination, false)
+		draw_set_transform(Vector2.ZERO)
+	else:
+		draw_texture_rect(PLAYER_SPRITE, destination, false)

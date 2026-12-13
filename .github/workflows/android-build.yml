@@ -69,7 +69,7 @@ jobs:
           export ANDROID_HOME="/usr/local/lib/android/sdk"
           export ANDROID_SDK_ROOT="$ANDROID_HOME"
           mkdir -p build
-          ./godot --headless --path . --export-release Android build/The-Poke-Master.apk
+          ./godot --headless --path . --export-debug Android build/The-Poke-Master.apk
           test -s build/The-Poke-Master.apk
 
       - name: Upload APK

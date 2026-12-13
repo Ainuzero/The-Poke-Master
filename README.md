@@ -4,17 +4,25 @@
 landscape Android devices. This repository contains the source, data, automated
 Android build workflow, and documentation.
 
-## Features in this build
+## Implemented systems
 
-- GBA-inspired, procedurally rendered pixel-art presentation
 - Main menu, continue flow, and starting-creature selection
-- Touch joystick and interaction/action controls
-- Tile-based exploration with collision and camera following
-- Occupiable bases, Gym construction, recruitment, and passive Gold
-- Independent recruited and enemy AI units
-- Automatic combat with types, levels, evolution, and rewards
-- Synergy bonuses, Health Care registration, and revival
-- Fog-of-war, 50-participant match configuration, save/load, and settings
+- Touch joystick and action controls, camera following, and a bounded top-down map
+- Original pixel-art player and six-creature sprites, environment tiles, and
+  base-camp art; placeholder creatures are project artwork, not extracted art
+- Base occupation, persistent base/building state, passive Gold, Gym recruitment,
+  combat, type advantages, and data-driven team attack synergies
+- Independent four-purchase progression/evolution for the player and recruited
+  team, with a Team Collection screen
+- Central balance configuration for economy, movement, vision, match limits, and
+  revival/reward values
+- Local saves, autosave, Health Care registration/revival, and persistent
+  explored fog-of-war
+
+This repository is an active playable prototype, not yet a complete release.
+Audio, full animation sets, richer AI/war response, the complete 50-participant
+simulation, several requested menus/building types, and physical Android-device
+testing remain incomplete.
 
 ## Run with Godot
 
@@ -30,6 +38,11 @@ Godot and the Android export templates, validates the project, exports
 
 The workflow and export configuration are in `.github/workflows/android-build.yml`
 and `export_presets.cfg`.
+
+The automated test script checks progression pricing, evolution limits, and
+synergy data. Android export requires the configured Godot Android templates
+and SDK; an APK is not considered delivered until the workflow produces and
+verifies the artifact.
 
 ## Offline and asset policy
 

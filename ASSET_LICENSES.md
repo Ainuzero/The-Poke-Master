@@ -1,14 +1,16 @@
 # Asset Licenses
 
-No third-party gameplay art or audio is bundled in the initial implementation.
-The visible sprite and environment art is procedurally drawn with GDScript using
-the repository's original geometric/pixel presentation. The MIT-licensed source
-repository license does not apply to third-party assets unless listed here.
+The project currently bundles only original project artwork. No third-party
+sprites, audio, maps, fonts, or extracted Pokémon assets are included.
 
-Future assets must include:
+| Asset | Creator | Original URL | License | Attribution / modifications | Repository location |
+|---|---|---|---|---|---|
+| Companion pixel-art sprite sheet | The Poke Master project contributors | Created for this repository; no external source | MIT (see `LICENSE`) | Original artwork; no third-party attribution required | `assets/pokemon/companion_sprites.svg` |
+| Player pixel-art sprite | The Poke Master project contributors | Created for this repository; no external source | MIT (see `LICENSE`) | Original artwork; no third-party attribution required | `assets/characters/player.svg` |
+| Environment tile sheet | The Poke Master project contributors | Created for this repository; no external source | MIT (see `LICENSE`) | Original artwork; no third-party attribution required | `assets/tilesets/environment_tiles.svg` |
+| Base camp building sprite | The Poke Master project contributors | Created for this repository; no external source | MIT (see `LICENSE`) | Original artwork; no third-party attribution required | `assets/buildings/base_camp.svg` |
 
-- creator or source
-- exact asset name
-- license URL or text
-- modification status
-- attribution requirements
+These are original placeholder creatures and are not depictions or extracted
+assets of official Pokémon. Gameplay assets may be replaced only with original
+or properly licensed works whose exact source, license, attribution terms, and
+modification permissions are recorded here.

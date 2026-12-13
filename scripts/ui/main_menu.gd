@@ -10,10 +10,9 @@ func _ready() -> void:
 	title.size = Vector2(880, 70)
 	add_child(title)
 	_add_button("NEW GAME", Vector2(460, 260), _new_game)
-	_add_button("CONTINUE", Vector2(460, 350), _continue)
+	var continue_button := _add_button("CONTINUE", Vector2(460, 350), _continue)
+	continue_button.disabled = not SaveSystem.save_exists()
 	_add_button("SETTINGS", Vector2(460, 440), _settings)
-	if not SaveSystem.save_exists():
-		get_child(get_child_count() - 1).disabled = false
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("1f4d32"))

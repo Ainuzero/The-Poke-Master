@@ -1,5 +1,7 @@
 extends Control
 
+const CREATURE_SHEET: Texture2D = preload("res://assets/pokemon/companion_sprites.svg")
+
 func _ready() -> void:
 	var title := Label.new()
 	title.text = "CHOOSE YOUR FIRST POKEMON"
@@ -40,20 +42,15 @@ func _ready() -> void:
 		add_child(panel)
 
 func _draw_portrait(portrait: Control, id: String) -> void:
-	var color := Color("e85b4f")
-	if id == "aquafin":
-		color = Color("4e9bd5")
-	elif id == "leafling":
-		color = Color("67b84d")
 	var center := portrait.size / 2.0
-	portrait.draw_rect(Rect2(center - Vector2(42, 42), Vector2(84, 84)), color)
-	portrait.draw_rect(Rect2(center + Vector2(-22, -62), Vector2(44, 20)), color)
-	portrait.draw_rect(Rect2(center + Vector2(-62, -18), Vector2(20, 44)), color)
-	portrait.draw_rect(Rect2(center + Vector2(42, -18), Vector2(20, 44)), color)
-	portrait.draw_rect(Rect2(center + Vector2(-28, 42), Vector2(18, 25)), Color("3a2d20"))
-	portrait.draw_rect(Rect2(center + Vector2(10, 42), Vector2(18, 25)), Color("3a2d20"))
-	portrait.draw_rect(Rect2(center + Vector2(-20, -8), Vector2(9, 9)), Color.WHITE)
-	portrait.draw_rect(Rect2(center + Vector2(11, -8), Vector2(9, 9)), Color.WHITE)
+	var species_index := ["embercub", "aquafin", "leafling"].find(id)
+	if species_index < 0:
+		return
+	portrait.draw_texture_rect_region(
+		CREATURE_SHEET,
+		Rect2(center - Vector2(64, 64), Vector2(128, 128)),
+		Rect2(species_index * 32, 0, 32, 32)
+	)
 
 func _choose(id: String) -> void:
 	GameState.reset_new_game(id)

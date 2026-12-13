@@ -1,0 +1,19 @@
+{
+  "combinations": [
+    {
+      "name": "Wildfire Pact",
+      "types": ["Fire", "Grass"],
+      "attack_bonus": 0.12
+    },
+    {
+      "name": "Steam Current",
+      "types": ["Fire", "Water"],
+      "attack_bonus": 0.08
+    },
+    {
+      "name": "Living Waters",
+      "types": ["Water", "Grass"],
+      "attack_bonus": 0.10
+    }
+  ]
+}

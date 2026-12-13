@@ -10,6 +10,13 @@
   "third_cycle_base_cost": 320,
   "purchases_per_cycle": 4,
   "health_care_registration_chance": 0.05,
+  "revival_base_chance": 25,
+  "revival_level_bonus": 5,
+  "revival_stage_bonus": 5,
+  "revival_max_chance": 95,
+  "revival_base_cost": 20,
+  "enemy_reward_base": 8,
+  "enemy_reward_per_level": 3,
   "vision_radius": 280,
   "movement_speed": 180
 }

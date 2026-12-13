@@ -1,50 +1,83 @@
 # Development Status
 
+Status definitions: NOT STARTED, IN PROGRESS, IMPLEMENTED, TESTED, VERIFIED.
+TESTED/VERIFIED only refer to behavior exercised successfully.
+
 ## Phase 1 - Project Foundation
 
-Status: IMPLEMENTED
+Status: TESTED
 
-- Godot project and Android export preset created.
-- Core autoload managers and JSON save system created.
-- GitHub Actions Android and validation workflows created.
-- Testing status: TESTED locally with the Godot 4.4.1 headless editor and
-  `run_tests.gd`; APK export was attempted but local validation lacks Android SDK
-  platform-tools/build-tools.
-- GitHub project validation: TESTED / PASS.
-- GitHub Android APK export: IN PROGRESS — Godot 4.4.1 passes project validation,
-  but the hosted Android export currently reports a preset configuration error.
-  Latest source commit: `58d8996`.
+- Godot 4 project, Android export preset, and GitHub Actions workflows exist.
+- Godot 4.4.1 headless import, the project test script, and main/menu/gameplay
+  scene startup smoke tests passed in this session.
+- Android APK export was not run locally because the Android SDK is unavailable.
+- The latest recorded GitHub Android run failed on export configuration; the
+  workflow now exports a debug build using its generated debug keystore. That
+  workflow change still needs a GitHub Actions run to verify.
 
 ## Phase 2 - Visual Prototype
 
-Status: IMPLEMENTED
+Status: TESTED
 
-- Procedural GBA-inspired map, bases, units, and responsive touch HUD.
-- Main menu and Pokémon selection implemented.
+- Main menu, starting selection, top-down map, touch joystick, camera, and
+  original player/creature sprites are present.
+- Current art uses original SVG characters, creature sprites, environment tiles,
+  and base-camp art plus procedural map drawing; animation sets and audio remain
+  incomplete.
+- Main menu, selection, and gameplay scenes passed headless startup smoke tests;
+  Android rendering and screen-size behavior are not device-verified.
 
 ## Phase 3 - Core Gameplay
 
-Status: IMPLEMENTED
+Status: IN PROGRESS
 
-- Movement, base occupation, passive Gold, Build Menu, Gym, and recruitment.
+- Base occupation, Gold income, Gym construction/recruitment, combat units, and
+  touchscreen actions are implemented.
+- Base and building state is now saved/restored. Full placement rules,
+  comprehensive building interactions, and enemy base capture remain.
+- Core balance values are now loaded from the project JSON configuration.
 
-## Phase 4 - Progression
-
-Status: IMPLEMENTED
-
-- Species database, independent evolution-stage state, and purchase-cycle logic.
-
-## Phase 5/6 - AI, Combat, Strategy
+## Phase 4 - Pokémon Progression
 
 Status: IN PROGRESS
 
-- Enemy and recruited units have exploration/combat AI.
-- Type effectiveness, rewards, synergy foundation, and Health Care state exist.
-- Remaining: richer war behavior, separate health-care UI, and synergy UI.
+- Starter species data and player four-purchase price cycles are implemented;
+  the fourth paid purchase now performs the evolution/reset.
+- Recruited Pokémon now have independent saved progression and collection
+  upgrades. Price cycles, evolution lookup, and maximum-stage behavior pass the
+  Godot test script.
 
-## Phase 7-10
+## Phase 5/6 - AI, Combat, and Strategy
 
 Status: IN PROGRESS
 
-- 50-participant configuration and offline save behavior are present.
-- Android APK verification, device testing, and release tagging remain.
+- Units explore and automatically fight; type effectiveness, rewards, Health
+  Care registration/revival, and data-driven type synergies are implemented.
+- Advanced pathfinding, war response, battle skills/statuses, complete synergy
+  effects, and terrain-aware vision remain.
+
+## Phase 7 - Match System
+
+Status: IN PROGRESS
+
+- The match population limit is configured as 50.
+- The current world does not yet spawn or simulate 50 coordinated participants;
+  full opposing-trainer strategy and performance testing remain.
+
+## Phase 8 - UI/UX
+
+Status: IN PROGRESS
+
+- Main menu, starter selection, HUD, build/recruitment, status, Health Care, and
+  pause flows are present.
+- A Team Collection interface exists. Responsive safe-area testing,
+  evolution/settings/inventory interfaces, and remaining requested screens are
+  incomplete.
+
+## Phase 9/10 - Optimization and Release
+
+Status: NOT STARTED
+
+- No Android-device performance/compatibility test or verified APK build has
+  been completed for this iteration.
+- Release signing, tagging, and final release packaging remain.
