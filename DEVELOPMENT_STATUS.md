@@ -77,6 +77,10 @@ Status: IN PROGRESS
 - A Team Collection interface and music/SFX volume settings are present;
   settings persist locally. Safe-area/device testing, inventory, and remaining
   requested screens are incomplete.
+- Android now uses normal landscape orientation. Touch controls are enlarged,
+  camera zoom-in/out is available from UI and mouse wheel, and world objects
+  sort by their ground position above terrain/path layers. Gym and Health Care
+  can be reopened from owned-outpost management.
 
 ## Audio and UI Assets
 

@@ -78,7 +78,7 @@ func _draw() -> void:
 		return
 	draw_texture_rect_region(
 		sprite,
-		Rect2(-16, -16, 32, 32),
+		Rect2(-16, -32, 32, 32),
 		Rect2(
 			animation_frame * SPRITE_FRAME_SIZE,
 			facing_direction * SPRITE_FRAME_SIZE,

@@ -7,14 +7,16 @@ Android build workflow, and documentation.
 ## Implemented systems
 
 - Main menu, continue flow, and starting-creature selection
-- Touch joystick and action controls, camera following, and a bounded top-down map
+- Large touch joystick/action buttons, camera following with zoom controls, and a
+  bounded landscape top-down map with Y-sorted characters/buildings
 - Original six-creature sprites and base-camp art, with CC0 Puny World terrain
   and Puny character sprites used for the player, base visitors, and scenery;
   placeholder creatures are not extracted Pokémon art
 - Base occupation, persistent base/building state, passive Gold, Gym recruitment,
   combat, type advantages, and data-driven team attack synergies
 - NPC conversations and patrols, discoverable outposts, contextual interaction,
-  river/obstacle collision, and responsive landscape HUD/dialogs
+  river/obstacle collision, responsive landscape HUD/dialogs, and reusable Gym
+  and Health Care management/recruitment menus
 - Independent four-purchase progression/evolution for the player and recruited
   team, with a Team Collection screen
 - Central balance configuration for economy, movement, vision, match limits, and

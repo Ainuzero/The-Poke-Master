@@ -58,17 +58,31 @@ func _on_interaction_body_entered(body: Node2D) -> void:
 		queue_redraw()
 
 func _draw() -> void:
-	draw_texture_rect(BASE_CAMP, Rect2(-48, -36, 96, 72), false)
+	draw_texture_rect(BASE_CAMP, Rect2(-48, -72, 96, 72), false)
+	if gym:
+		draw_colored_polygon(
+			PackedVector2Array([
+				Vector2(-68, -49), Vector2(-48, -70), Vector2(-28, -49)
+			]),
+			Color("664d32")
+		)
+		draw_rect(Rect2(-64, -50, 32, 29), Color("a87942"))
+		draw_rect(Rect2(-52, -38, 9, 17), Color("443522"))
+		draw_rect(Rect2(-62, -47, 7, 7), Color("fff08a"))
+	if health_care:
+		draw_colored_polygon(
+			PackedVector2Array([
+				Vector2(28, -49), Vector2(48, -70), Vector2(68, -49)
+			]),
+			Color("664d32")
+		)
+		draw_rect(Rect2(32, -50, 32, 29), Color("e6e1d0"))
+		draw_rect(Rect2(44, -44, 8, 18), Color("d65353"))
+		draw_rect(Rect2(39, -39, 18, 8), Color("d65353"))
 	var owner_color := Color("e7d89a")
 	if faction_owner == "player":
 		owner_color = Color("54b8d5")
 	elif faction_owner == "enemy":
 		owner_color = Color("db6757")
-	draw_rect(Rect2(-13, -43, 26, 7), Color("252a20"))
-	draw_rect(Rect2(-12, -42, 24, 5), owner_color)
-	if gym:
-		draw_circle(Vector2(0, -57), 8, Color("fff08a"))
-	if health_care:
-		draw_circle(Vector2(17, -57), 6, Color("f6f1db"))
-		draw_rect(Rect2(15, -59, 4, 8), Color("d65353"))
-		draw_rect(Rect2(13, -57, 8, 4), Color("d65353"))
+	draw_rect(Rect2(-13, -80, 26, 7), Color("252a20"))
+	draw_rect(Rect2(-12, -79, 24, 5), owner_color)

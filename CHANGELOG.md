@@ -28,3 +28,6 @@
   audio volume controls, CC0 UI/audio effects, and the OFL Press Start 2P font.
 - Added headless integration coverage for player movement, river collision,
   outpost discovery, and occupation; enabled it in both CI workflows.
+- Corrected Android launch orientation, enlarged touch controls, added camera
+  zoom, separated terrain and object draw order, and made built facilities
+  accessible again from outpost management.

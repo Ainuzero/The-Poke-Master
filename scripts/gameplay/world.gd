@@ -13,6 +13,12 @@ const PUNY_NPC_SPRITES: Array[Texture2D] = [
 	preload("res://assets/characters/puny/Soldier-Yellow.png")
 ]
 const FOG_LAYER_SCRIPT = preload("res://scripts/gameplay/fog_layer.gd")
+const JOYSTICK_SIZE := Vector2(240, 240)
+const JOYSTICK_RADIUS := 108.0
+const JOYSTICK_TRAVEL := 72.0
+const MIN_CAMERA_ZOOM := 0.75
+const MAX_CAMERA_ZOOM := 2.0
+const CAMERA_ZOOM_STEP := 0.15
 
 var player: CharacterBody2D
 var camera: Camera2D
@@ -40,6 +46,7 @@ var enemies_spawned := false
 
 func _ready() -> void:
 	randomize()
+	y_sort_enabled = true
 	_restore_base_state()
 	_create_world()
 	_create_player()
@@ -58,6 +65,7 @@ func _create_world() -> void:
 	_create_npcs()
 	var fog: Node2D = FOG_LAYER_SCRIPT.new()
 	fog.name = "FogLayer"
+	fog.z_index = 10
 	add_child(fog)
 
 func _create_bases() -> void:
@@ -120,6 +128,7 @@ func _create_player() -> void:
 	camera.limit_top = 0
 	camera.limit_right = int(MAP_SIZE.x)
 	camera.limit_bottom = int(MAP_SIZE.y)
+	camera.zoom = Vector2.ONE
 	player.add_child(camera)
 
 func _create_enemies() -> void:
@@ -205,10 +214,11 @@ func _create_ui() -> void:
 	var joystick := Control.new()
 	joystick.anchor_top = 1.0
 	joystick.anchor_bottom = 1.0
-	joystick.offset_left = 24
-	joystick.offset_right = 204
-	joystick.offset_top = -200
+	joystick.offset_left = 20
+	joystick.offset_right = 20 + JOYSTICK_SIZE.x
+	joystick.offset_top = -20 - JOYSTICK_SIZE.y
 	joystick.offset_bottom = -20
+	joystick.mouse_filter = Control.MOUSE_FILTER_STOP
 	joystick.gui_input.connect(_on_joystick_input)
 	joystick.draw.connect(func(): _draw_joystick(joystick))
 	ui_root.add_child(joystick)
@@ -225,11 +235,12 @@ func _create_ui() -> void:
 	interaction_prompt.visible = false
 	ui_root.add_child(interaction_prompt)
 
-	interaction_button = _add_action("A  INTERACT", 132, _interact)
-	build_button = _add_action("BUILD", 88, _open_build)
+	interaction_button = _add_action("A  INTERACT", 128, _interact)
+	build_button = _add_action("BUILD", 108, _open_build)
 	build_button.visible = false
-	_add_action("STATUS", 88, _open_status)
-	_add_action("MENU", 88, _pause)
+	_add_action("STATUS", 108, _open_status)
+	_add_action("MENU", 108, _pause)
+	_add_zoom_controls()
 
 func _add_action(text: String, width: float, callback: Callable) -> Button:
 	var button := Button.new()
@@ -238,30 +249,53 @@ func _add_action(text: String, width: float, callback: Callable) -> Button:
 	button.anchor_right = 1.0
 	button.anchor_top = 1.0
 	button.anchor_bottom = 1.0
-	button.custom_minimum_size = Vector2(width, 54)
-	var left_offset := -116.0
-	var top_offset := -168.0
+	button.custom_minimum_size = Vector2(width, 76)
+	var left_offset := -132.0
+	var top_offset := -188.0
 	var right_offset := -24.0
 	if text.contains("INTERACT"):
-		left_offset = -156.0
-		top_offset = -96.0
+		left_offset = -272.0
+		right_offset = -144.0
+		top_offset = -104.0
 	elif text == "BUILD":
-		left_offset = -246.0
-		right_offset = -158.0
-		top_offset = -96.0
+		left_offset = -132.0
+		top_offset = -104.0
 	elif text == "STATUS":
-		left_offset = -246.0
-		right_offset = -158.0
-		top_offset = -168.0
+		left_offset = -272.0
+		right_offset = -164.0
 	button.offset_left = left_offset
 	button.offset_right = right_offset
 	button.offset_top = top_offset
-	button.offset_bottom = top_offset + 54
-	button.add_theme_font_size_override("font_size", 12)
+	button.offset_bottom = top_offset + 76
+	button.add_theme_font_size_override("font_size", 15)
 	button.pressed.connect(callback)
 	button.pressed.connect(func(): AudioManager.play_sfx("ui_click"))
 	ui_root.add_child(button)
 	return button
+
+func _add_zoom_controls() -> void:
+	for index in range(2):
+		var button := Button.new()
+		button.text = "+" if index == 0 else "-"
+		button.anchor_left = 1.0
+		button.anchor_right = 1.0
+		button.anchor_top = 0.22
+		button.anchor_bottom = 0.22
+		button.offset_left = -92
+		button.offset_right = -20
+		button.offset_top = index * 82
+		button.offset_bottom = index * 82 + 72
+		button.custom_minimum_size = Vector2(72, 72)
+		button.add_theme_font_size_override("font_size", 24)
+		button.pressed.connect(_change_zoom.bind(CAMERA_ZOOM_STEP if index == 0 else -CAMERA_ZOOM_STEP))
+		button.pressed.connect(func(): AudioManager.play_sfx("ui_click"))
+		ui_root.add_child(button)
+
+func _change_zoom(amount: float) -> void:
+	if camera == null:
+		return
+	var zoom_level := clampf(camera.zoom.x + amount, MIN_CAMERA_ZOOM, MAX_CAMERA_ZOOM)
+	camera.zoom = Vector2(zoom_level, zoom_level)
 
 func _on_gold_changed(value: int) -> void:
 	gold_label.text = "G %d (+%.1f/s)" % [value, GameState.income_per_second]
@@ -302,16 +336,25 @@ func _on_joystick_input(event: InputEvent) -> void:
 		_update_joystick(event.position)
 
 func _update_joystick(local_position: Vector2) -> void:
-	var center := Vector2(90, 90)
-	joystick_value = (local_position - center).limit_length(70)
+	var center := joystick_knob.size / 2.0
+	joystick_value = (local_position - center).limit_length(JOYSTICK_TRAVEL)
 	joystick_knob.queue_redraw()
 
 func _draw_joystick(control: Control) -> void:
-	control.draw_circle(Vector2(90, 90), 74, Color(0.08, 0.12, 0.09, 0.72))
-	control.draw_circle(Vector2(90, 90), 66, Color(0.76, 0.85, 0.69, 0.25))
-	control.draw_circle(Vector2(90, 90) + joystick_value, 28, Color("d7d6bd"))
+	var center := control.size / 2.0
+	control.draw_circle(center, JOYSTICK_RADIUS, Color(0.08, 0.12, 0.09, 0.78))
+	control.draw_circle(center, JOYSTICK_RADIUS - 12, Color(0.76, 0.85, 0.69, 0.3))
+	control.draw_circle(center + joystick_value, 40, Color("d7d6bd"))
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and panel == null:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_change_zoom(CAMERA_ZOOM_STEP)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_change_zoom(-CAMERA_ZOOM_STEP)
+	if event is InputEventMagnifyGesture and panel == null:
+		var zoom_level := clampf(camera.zoom.x * event.factor, MIN_CAMERA_ZOOM, MAX_CAMERA_ZOOM)
+		camera.zoom = Vector2(zoom_level, zoom_level)
 	if event.is_action_pressed("ui_accept") and panel == null:
 		_interact()
 	if event.is_action_pressed("ui_cancel"):
@@ -364,6 +407,7 @@ func _restore_base_state() -> void:
 		if not saved.is_empty():
 			base.owner = str(saved.get("owner", base.owner))
 			base.gym = bool(saved.get("gym", base.gym))
+			base.health_care = bool(saved.get("health_care", base.health_care))
 			discovered = bool(
 				saved.get(
 					"discovered",
@@ -596,7 +640,8 @@ func _on_notification_timeout(notification_id: int) -> void:
 		_close_panel()
 
 func _open_build() -> void:
-	if _nearby_base().is_empty() or _nearby_base().owner != "player":
+	var base := _nearby_owned_base()
+	if base.is_empty():
 		_notify("Occupy a base first")
 		return
 	_close_panel()
@@ -604,15 +649,39 @@ func _open_build() -> void:
 	panel = _create_centered_panel(Vector2(440, 390))
 	var box := VBoxContainer.new()
 	panel.add_child(box)
-	box.add_child(_make_title("BUILD MENU"))
-	_panel_button(box, "Gym  -  %d Gold" % int(GameState.balance_config.get("gym_cost", 50)), func(): _build_gym())
-	_panel_button(box, "Health Care  -  %d Gold" % int(GameState.balance_config.get("health_care_cost", 70)), func(): _build_health_care())
+	box.add_child(_make_title(str(base.get("name", "OUTPOST"))))
+	var base_id := str(base.id)
+	if bool(base.get("gym", false)):
+		_panel_button(box, "OPEN GYM / RECRUIT", func(): _open_gym(base_id))
+	else:
+		_panel_button(
+			box,
+			"BUILD GYM  -  %d GOLD" % int(GameState.balance_config.get("gym_cost", 50)),
+			func(): _build_gym(base_id)
+		)
+	if bool(base.get("health_care", false)):
+		_panel_button(box, "OPEN HEALTH CARE", _open_health_care)
+	else:
+		_panel_button(
+			box,
+			"BUILD HEALTH CARE  -  %d GOLD" % int(GameState.balance_config.get("health_care_cost", 70)),
+			func(): _build_health_care(base_id)
+		)
 	_panel_button(box, "Close", _close_panel)
 	ui_root.add_child(panel)
 
-func _build_gym() -> void:
+func _nearby_owned_base() -> Dictionary:
 	var base := _nearby_base()
-	if base.is_empty() or base.gym:
+	if base.is_empty() or str(base.get("owner", "neutral")) != "player":
+		return {}
+	return base
+
+func _build_gym(base_id: String = "") -> void:
+	var base := _base_definition(base_id) if not base_id.is_empty() else _nearby_owned_base()
+	if base.is_empty() or str(base.get("owner", "neutral")) != "player":
+		_notify("You must own this outpost to build here")
+		return
+	if bool(base.get("gym", false)):
 		_notify("This base already has a Gym")
 		return
 	if not GameState.spend_gold(int(GameState.balance_config.get("gym_cost", 50))):
@@ -621,56 +690,69 @@ func _build_gym() -> void:
 	base.gym = true
 	var saved: Dictionary = GameState.base_state.get(str(base.id), {})
 	saved["gym"] = true
+	saved["owner"] = "player"
+	saved["discovered"] = true
 	GameState.base_state[str(base.id)] = saved
 	var location: Node = base_nodes.get(str(base.id))
 	if location != null:
 		location.set_buildings(true, bool(saved.get("health_care", false)))
 	var base_buildings: Array = GameState.buildings.get(str(base.id), [])
-	base_buildings.append("gym")
+	if not base_buildings.has("gym"):
+		base_buildings.append("gym")
 	GameState.buildings[str(base.id)] = base_buildings
-	_notify("Gym constructed")
-	_open_gym()
+	AudioManager.play_sfx("confirm")
+	_open_gym(str(base.id))
 
-func _build_health_care() -> void:
-	var base := _nearby_base()
-	if base.is_empty():
-		_notify("Occupy a base first")
+func _build_health_care(base_id: String = "") -> void:
+	var base := _base_definition(base_id) if not base_id.is_empty() else _nearby_owned_base()
+	if base.is_empty() or str(base.get("owner", "neutral")) != "player":
+		_notify("You must own this outpost to build here")
 		return
 	var saved: Dictionary = GameState.base_state.get(str(base.id), {})
-	if bool(saved.get("health_care", false)):
+	if bool(base.get("health_care", false)) or bool(saved.get("health_care", false)):
 		_notify("This base already has Health Care")
 		return
 	if not GameState.spend_gold(int(GameState.balance_config.get("health_care_cost", 70))):
 		_notify("Not enough Gold")
 		return
 	saved["health_care"] = true
+	saved["owner"] = "player"
+	saved["discovered"] = true
 	GameState.base_state[str(base.id)] = saved
+	base.health_care = true
 	var location: Node = base_nodes.get(str(base.id))
 	if location != null:
 		location.set_buildings(bool(saved.get("gym", false)), true)
 	var base_buildings: Array = GameState.buildings.get(str(base.id), [])
-	base_buildings.append("health_care")
+	if not base_buildings.has("health_care"):
+		base_buildings.append("health_care")
 	GameState.buildings[str(base.id)] = base_buildings
 	_notify("Health Care constructed")
 
-func _open_gym() -> void:
-	var base := _nearby_base()
-	if base.is_empty() or not base.gym:
-		_notify("Build a Gym first")
+func _open_gym(base_id: String = "") -> void:
+	var base := _base_definition(base_id) if not base_id.is_empty() else _nearby_owned_base()
+	if base.is_empty() or not base.gym or str(base.get("owner", "neutral")) != "player":
+		_notify("Build a Gym at an outpost you own first")
 		return
 	_close_panel()
 	AudioManager.play_sfx("panel_open")
 	panel = _create_centered_panel(Vector2(620, 420))
 	var box := VBoxContainer.new()
 	panel.add_child(box)
-	box.add_child(_make_title("GYM RECRUITMENT"))
+	box.add_child(_make_title("%s - GYM" % str(base.get("name", "OUTPOST"))))
 	var gym_index := _gym_index(base)
+	var options_scroll := ScrollContainer.new()
+	options_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(options_scroll)
+	var options := VBoxContainer.new()
+	options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	options_scroll.add_child(options)
 	for id in PokemonDatabase.gym_options(gym_index):
 		var data := PokemonDatabase.get_species(id)
 		var cost := PokemonDatabase.recruitment_cost(id)
 		var species_id := id
 		var recruitment_price := cost
-		_panel_button(box, "%s  %s  %d Gold" % [data.name, data.type, cost], func():
+		_panel_button(options, "%s  %s  %d GOLD" % [data.name, data.type, cost], func():
 			_recruit(species_id, recruitment_price)
 		)
 	_panel_button(box, "Close", _close_panel)
@@ -679,7 +761,7 @@ func _open_gym() -> void:
 func _gym_index(selected_base: Dictionary) -> int:
 	var index := 0
 	for base in bases:
-		if base.gym:
+		if base.gym and str(base.get("owner", "neutral")) == "player":
 			if str(base.id) == str(selected_base.id):
 				return index
 			index += 1

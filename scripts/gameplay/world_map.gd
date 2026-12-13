@@ -35,10 +35,10 @@ func _ready() -> void:
 
 func _build_map() -> void:
 	var tile_set := _create_tile_set()
-	ground_layer = _create_layer("Ground", tile_set, 0)
-	water_layer = _create_layer("Water", tile_set, 1)
-	path_layer = _create_layer("Paths", tile_set, 2)
-	decoration_layer = _create_layer("Decorations", tile_set, 3)
+	ground_layer = _create_layer("Ground", tile_set, -30)
+	water_layer = _create_layer("Water", tile_set, -28)
+	path_layer = _create_layer("Paths", tile_set, -26)
+	decoration_layer = _create_layer("Decorations", tile_set, -20)
 	_fill_grass()
 	_create_water()
 	_create_paths()
@@ -87,6 +87,7 @@ func _create_layer(layer_name: String, tile_set: TileSet, z: int) -> TileMapLaye
 	layer.tile_set = tile_set
 	layer.scale = DISPLAY_SCALE
 	layer.z_index = z
+	layer.y_sort_enabled = layer_name == "Decorations"
 	layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(layer)
 	return layer

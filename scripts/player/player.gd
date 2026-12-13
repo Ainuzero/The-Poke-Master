@@ -69,7 +69,7 @@ func _physics_process(delta: float) -> void:
 		footstep_time = 0.0
 
 func _draw() -> void:
-	var destination := Rect2(-16, -16, 32, 32)
+	var destination := Rect2(-16, -32, 32, 32)
 	var source := Rect2(
 		animation_frame * SPRITE_FRAME_SIZE,
 		facing_direction * SPRITE_FRAME_SIZE,

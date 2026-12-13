@@ -102,9 +102,9 @@ func _draw() -> void:
 		species_index = 0
 	draw_texture_rect_region(
 		CREATURE_SHEET,
-		Rect2(-16, -20, 32, 32),
+		Rect2(-16, -32, 32, 32),
 		Rect2(species_index * 32, 0, 32, 32)
 	)
 	if hp < max_hp:
-		draw_rect(Rect2(-15, -25, 30, 4), Color("172117"))
-		draw_rect(Rect2(-14, -24, 28 * float(hp) / float(max_hp), 2), Color("72cf70"))
+		draw_rect(Rect2(-15, -37, 30, 4), Color("172117"))
+		draw_rect(Rect2(-14, -36, 28 * float(hp) / float(max_hp), 2), Color("72cf70"))
